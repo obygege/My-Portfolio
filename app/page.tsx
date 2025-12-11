@@ -1,8 +1,11 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
-import { motion } from 'framer-motion';
+// IMPORT PENTING: Tambahkan tipe 'Variants' dan 'Transition'
+import { motion, Variants, Transition } from 'framer-motion';
 import { Briefcase, Mail, Github, Linkedin, Instagram, ChevronDown, ExternalLink, MapPin, Phone, Terminal, Code, Layers } from 'lucide-react';
+
+// --- DATA DEFINITIONS (Tidak Berubah) ---
 
 const projects = [
   {
@@ -67,6 +70,8 @@ const skills = [
   { name: "Ms Office", level: 98 },
 ];
 
+// --- COMPONENTS (Tidak Berubah) ---
+
 const LivingBackground = () => (
   <div className="fixed inset-0 w-full h-full -z-50 bg-[#0a0a0a] overflow-hidden">
     <div className="absolute top-0 -left-4 w-96 h-96 bg-yellow-600/20 rounded-full mix-blend-screen filter blur-[100px] animate-blob"></div>
@@ -77,22 +82,33 @@ const LivingBackground = () => (
   </div>
 );
 
+// --- PERBAIKAN UTAMA DI SINI ---
+
 const AnimatedTitle = () => {
-  const container = {
+  // Terapkan tipe 'Variants' untuk memastikan struktur dan pengetikan yang benar
+  const container: Variants = {
     hidden: { opacity: 0 },
+    // Menggunakan Function Variant tidak menyebabkan masalah.
     visible: (i = 1) => ({
       opacity: 1,
       transition: { staggerChildren: 0.05, delayChildren: 0.2 * i },
     }),
   };
 
-  const child = {
+  // Terapkan tipe 'Variants' untuk memastikan struktur dan pengetikan yang benar
+  const child: Variants = {
     visible: {
       opacity: 1,
       y: 0,
-      transition: { type: "spring", damping: 12, stiffness: 100 },
+      // Transisi di sini sudah diketik dengan benar karena 'type' adalah literal string "spring"
+      transition: { type: "spring", damping: 12, stiffness: 100 } as Transition,
     },
-    hidden: { opacity: 0, y: 50 },
+    hidden: {
+      opacity: 0,
+      y: 50,
+      // Tambahkan transisi di hidden untuk konsistensi, atau jika hanya untuk tipe:
+      transition: { type: "spring", damping: 12, stiffness: 100 } as Transition,
+    },
   };
 
   const word1 = "ROBY".split("");
@@ -102,6 +118,7 @@ const AnimatedTitle = () => {
     <div className="flex flex-col items-center justify-center overflow-hidden">
       <motion.div variants={container} initial="hidden" animate="visible" className="flex text-6xl md:text-9xl font-extrabold text-white tracking-tight leading-none drop-shadow-2xl">
         {word1.map((letter, index) => (
+          // Line 105 yang bermasalah kini menggunakan variant 'child' yang sudah diketik dengan Variants
           <motion.span key={index} variants={child}>{letter}</motion.span>
         ))}
       </motion.div>
@@ -114,17 +131,19 @@ const AnimatedTitle = () => {
   );
 };
 
+// --- MAIN COMPONENT (Tambahan perbaikan fadeInUp) ---
+
 export default function Home() {
   const [activeTab, setActiveTab] = useState("All");
   const [isMounted, setIsMounted] = useState(false);
-  
+
   const cursorDotRef = useRef<HTMLDivElement>(null);
   const cursorRingRef = useRef<HTMLDivElement>(null);
   const requestRef = useRef<number>();
 
   useEffect(() => {
     setIsMounted(true);
-    
+
     let mouseX = -100;
     let mouseY = -100;
     let ringX = -100;
@@ -133,21 +152,21 @@ export default function Home() {
     const handleMouseMove = (e: MouseEvent) => {
       mouseX = e.clientX;
       mouseY = e.clientY;
-      
+
       if (cursorDotRef.current) {
         cursorDotRef.current.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0) translate(-50%, -50%)`;
       }
     };
 
     const animateRing = () => {
-      const ease = 0.15; 
+      const ease = 0.15;
       ringX += (mouseX - ringX) * ease;
       ringY += (mouseY - ringY) * ease;
 
       if (cursorRingRef.current) {
         cursorRingRef.current.style.transform = `translate3d(${ringX}px, ${ringY}px, 0) translate(-50%, -50%)`;
       }
-      
+
       requestRef.current = requestAnimationFrame(animateRing);
     };
 
@@ -170,7 +189,7 @@ export default function Home() {
     window.addEventListener("mousemove", handleMouseMove);
     window.addEventListener("mousedown", handleMouseDown);
     window.addEventListener("mouseup", handleMouseUp);
-    
+
     requestRef.current = requestAnimationFrame(animateRing);
 
     return () => {
@@ -182,21 +201,26 @@ export default function Home() {
   }, []);
 
   const filteredProjects = activeTab === "All" ? projects : projects.filter(p => p.category.includes(activeTab));
-  const fadeInUp = { hidden: { opacity: 0, y: 40 }, visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: "easeOut" } } };
+
+  // Terapkan tipe 'Variants' untuk memastikan pengetikan yang benar
+  const fadeInUp: Variants = {
+    hidden: { opacity: 0, y: 40 },
+    visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: "easeOut" } }
+  };
 
   if (!isMounted) return null;
 
   return (
     <main suppressHydrationWarning={true} className="min-h-screen text-zinc-200 selection:bg-yellow-500 selection:text-black font-sans relative overflow-hidden cursor-none">
-      
+
       <LivingBackground />
 
-      <div 
+      <div
         ref={cursorRingRef}
         className="fixed top-0 left-0 w-10 h-10 border border-yellow-500 rounded-full pointer-events-none z-[9998] hidden md:block transition-[width,height,background-color] duration-150 ease-out"
         style={{ willChange: 'transform' }}
       />
-      <div 
+      <div
         ref={cursorDotRef}
         className="fixed top-0 left-0 w-2 h-2 bg-yellow-500 rounded-full pointer-events-none z-[9999] hidden md:block"
         style={{ willChange: 'transform' }}
@@ -204,12 +228,12 @@ export default function Home() {
 
       <nav className="fixed top-0 w-full z-50 backdrop-blur-md bg-black/20 border-b border-white/5">
         <div className="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
-            <h1 className="text-xl font-bold tracking-tighter text-white flex items-center gap-3">
-                <div className="w-9 h-9 flex items-center justify-center bg-yellow-600 text-black font-black text-sm rounded-sm tracking-tighter shadow-lg shadow-yellow-600/20">
-                    RA
-                </div>
-                PORTFOLIO
-            </h1>
+          <h1 className="text-xl font-bold tracking-tighter text-white flex items-center gap-3">
+            <div className="w-9 h-9 flex items-center justify-center bg-yellow-600 text-black font-black text-sm rounded-sm tracking-tighter shadow-lg shadow-yellow-600/20">
+              RA
+            </div>
+            PORTFOLIO
+          </h1>
           <div className="hidden md:flex gap-8 text-sm font-medium text-zinc-400">
             {['About', 'Projects', 'Experience', 'Contact'].map((item) => (
               <a key={item} href={`#${item.toLowerCase()}`} className="hover:text-yellow-500 hover:scale-105 transition-all cursor-none">{item}</a>
@@ -220,7 +244,7 @@ export default function Home() {
 
       <section className="relative h-screen w-full flex items-center justify-center z-10 pt-32">
         <div className="text-center px-4 relative">
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.2 }}
@@ -229,7 +253,7 @@ export default function Home() {
               <span className="w-2 h-2 rounded-full bg-yellow-500 animate-pulse"></span>
               <span className="text-yellow-500 text-xs font-bold tracking-widest uppercase">Portfolio</span>
             </div>
-            
+
             <AnimatedTitle />
 
             <p className="max-w-xl mx-auto text-zinc-300 text-lg mb-10 font-light border-t border-b border-white/10 py-6 mt-6">
@@ -245,8 +269,8 @@ export default function Home() {
             </div>
           </motion.div>
         </div>
-        
-        <motion.div 
+
+        <motion.div
           className="absolute bottom-10 left-1/2 -translate-x-1/2 text-zinc-500"
           animate={{ y: [0, 10, 0] }}
           transition={{ repeat: Infinity, duration: 2 }}
@@ -257,7 +281,7 @@ export default function Home() {
 
       <section id="about" className="py-32 relative z-10">
         <div className="max-w-6xl mx-auto px-6">
-          <motion.div 
+          <motion.div
             initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeInUp}
             className="grid md:grid-cols-2 gap-16 items-center"
           >
@@ -266,6 +290,7 @@ export default function Home() {
               <div className="absolute -inset-1 bg-gradient-to-tr from-yellow-500 via-yellow-600 to-transparent opacity-30 group-hover:opacity-100 blur-md transition-all duration-500"></div>
 
               <div className="relative aspect-square bg-zinc-900 rounded-lg overflow-hidden grayscale hover:grayscale-0 transition-all duration-700 ring-1 ring-white/10 group-hover:ring-yellow-500 shadow-2xl shadow-black">
+                {/* Asumsi: Pastikan gambar ini ada di folder /public/images/profile/me.jpg */}
                 <img src="/images/profile/me.jpg" alt="Profile" className="w-full h-full object-cover scale-105 group-hover:scale-100 transition-transform duration-700" />
                 <div className="absolute inset-0 bg-grid-pattern opacity-20 mix-blend-overlay"></div>
                 <div className="absolute inset-0 shadow-[inset_0_0_60px_rgba(0,0,0,0.9)] group-hover:shadow-[inset_0_0_20px_rgba(234,179,8,0.2)] transition-all duration-700"></div>
@@ -275,7 +300,7 @@ export default function Home() {
               <h3 className="text-yellow-500 font-bold mb-2 tracking-widest uppercase text-sm flex items-center gap-2">
                 <span className="w-8 h-[1px] bg-yellow-500"></span> Perkenalkan
               </h3>
-              <h2 className="text-4xl md:text-5xl font-bold text-white mb-6">SAYA <br/>ROBY AKSHAY</h2>
+              <h2 className="text-4xl md:text-5xl font-bold text-white mb-6">SAYA <br />ROBY AKSHAY</h2>
               <p className="text-zinc-400 mb-8 leading-relaxed text-lg">
                 Saya bukan cuma seorang penulis kode, tapi saya merupakan seorang creative selain membuat sesuatu yang berkualitas saya juga mendahulukan experience pengguna
               </p>
@@ -298,7 +323,7 @@ export default function Home() {
         <div className="max-w-7xl mx-auto px-6">
           <div className="flex flex-col md:flex-row justify-between items-end mb-16 border-b border-white/10 pb-8">
             <div>
-              <h2 className="text-4xl font-bold text-white mb-2">SKILL SAYA</h2>
+              <h2 className="text-4xl font-bold text-white mb-2">PROYEK SAYA</h2>
               <p className="text-zinc-500">Digital Creative dan Administrasi</p>
             </div>
             <div className="flex gap-2 mt-6 md:mt-0 bg-black/40 p-1 border border-white/10">
@@ -306,9 +331,8 @@ export default function Home() {
                 <button
                   key={tab}
                   onClick={() => setActiveTab(tab)}
-                  className={`px-6 py-2 text-xs font-bold tracking-wider uppercase transition-all cursor-none ${
-                    activeTab === tab ? "bg-yellow-600 text-black" : "text-zinc-500 hover:text-white"
-                  }`}
+                  className={`px-6 py-2 text-xs font-bold tracking-wider uppercase transition-all cursor-none ${activeTab === tab ? "bg-yellow-600 text-black" : "text-zinc-500 hover:text-white"
+                    }`}
                 >
                   {tab}
                 </button>
@@ -318,7 +342,7 @@ export default function Home() {
 
           <div className="grid md:grid-cols-2 gap-10">
             {filteredProjects.map((project, i) => (
-              <motion.div 
+              <motion.div
                 key={project.id}
                 layout
                 initial={{ opacity: 0, y: 20 }}
@@ -328,25 +352,25 @@ export default function Home() {
                 className="group relative bg-zinc-900/20 border border-white/5 hover:border-yellow-600/50 transition-all duration-500 cursor-none"
               >
                 <div className="aspect-video overflow-hidden relative">
-                  <img 
-                    src={project.image} 
-                    alt={project.title} 
+                  <img
+                    src={project.image}
+                    alt={project.title}
                     className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 opacity-60 group-hover:opacity-100"
                   />
                   <div className="absolute inset-0 bg-grid-pattern opacity-30 pointer-events-none"></div>
                 </div>
-                
+
                 <div className="p-8 relative">
-                   <div className="absolute top-0 right-0 w-10 h-10 border-t border-r border-yellow-500/0 group-hover:border-yellow-500 transition-all duration-500"></div>
-                   <span className="text-yellow-500 text-xs font-bold tracking-widest uppercase mb-2 block">{project.category}</span>
-                   <h3 className="text-2xl font-bold text-white mb-4 group-hover:text-yellow-500 transition-colors flex items-center gap-2">
-                     {project.title} <ExternalLink size={16} className="opacity-0 group-hover:opacity-100 transition-opacity"/>
-                   </h3>
-                   <div className="flex gap-2 flex-wrap">
-                      {project.tech.map((t, idx) => (
-                        <span key={idx} className="text-[10px] text-zinc-400 border border-white/10 px-3 py-1 uppercase tracking-wider hover:border-yellow-500/50 transition-colors">{t}</span>
-                      ))}
-                   </div>
+                  <div className="absolute top-0 right-0 w-10 h-10 border-t border-r border-yellow-500/0 group-hover:border-yellow-500 transition-all duration-500"></div>
+                  <span className="text-yellow-500 text-xs font-bold tracking-widest uppercase mb-2 block">{project.category}</span>
+                  <h3 className="text-2xl font-bold text-white mb-4 group-hover:text-yellow-500 transition-colors flex items-center gap-2">
+                    {project.title} <ExternalLink size={16} className="opacity-0 group-hover:opacity-100 transition-opacity" />
+                  </h3>
+                  <div className="flex gap-2 flex-wrap">
+                    {project.tech.map((t, idx) => (
+                      <span key={idx} className="text-[10px] text-zinc-400 border border-white/10 px-3 py-1 uppercase tracking-wider hover:border-yellow-500/50 transition-colors">{t}</span>
+                    ))}
+                  </div>
                 </div>
               </motion.div>
             ))}
@@ -356,62 +380,62 @@ export default function Home() {
 
       <section id="experience" className="py-32 relative z-10 bg-black/20 backdrop-blur-sm border-y border-white/5">
         <div className="max-w-6xl mx-auto px-6">
-           <div className="grid md:grid-cols-2 gap-20">
-              <div>
-                <h2 className="text-3xl font-bold text-white mb-10 flex items-center gap-3">
-                  <Briefcase className="text-yellow-600" /> Pengalaman Kerja
-                </h2>
-                <div className="space-y-0">
-                  {experiences.map((exp, index) => (
-                    <motion.div 
-                      key={index}
-                      initial={{ opacity: 0, x: -20 }}
-                      whileInView={{ opacity: 1, x: 0 }}
-                      viewport={{ once: true }}
-                      className="relative pl-8 pb-12 border-l border-zinc-800 last:border-0"
-                    >
-                      <div className="absolute -left-[5px] top-2 w-2.5 h-2.5 bg-zinc-800 border border-zinc-600 rotate-45 group-hover:bg-yellow-500 transition-colors"></div>
-                      <h3 className="text-xl font-bold text-white">{exp.role}</h3>
-                      <p className="text-zinc-500 text-xs uppercase tracking-widest mb-3 mt-1">{exp.company} <span className="text-yellow-600 mx-2">|</span> {exp.period}</p>
-                      <p className="text-zinc-400 leading-relaxed">{exp.desc}</p>
-                    </motion.div>
-                  ))}
-                </div>
+          <div className="grid md:grid-cols-2 gap-20">
+            <div>
+              <h2 className="text-3xl font-bold text-white mb-10 flex items-center gap-3">
+                <Briefcase className="text-yellow-600" /> Pengalaman Kerja
+              </h2>
+              <div className="space-y-0">
+                {experiences.map((exp, index) => (
+                  <motion.div
+                    key={index}
+                    initial={{ opacity: 0, x: -20 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    viewport={{ once: true }}
+                    className="relative pl-8 pb-12 border-l border-zinc-800 last:border-0"
+                  >
+                    <div className="absolute -left-[5px] top-2 w-2.5 h-2.5 bg-zinc-800 border border-zinc-600 rotate-45 group-hover:bg-yellow-500 transition-colors"></div>
+                    <h3 className="text-xl font-bold text-white">{exp.role}</h3>
+                    <p className="text-zinc-500 text-xs uppercase tracking-widest mb-3 mt-1">{exp.company} <span className="text-yellow-600 mx-2">|</span> {exp.period}</p>
+                    <p className="text-zinc-400 leading-relaxed">{exp.desc}</p>
+                  </motion.div>
+                ))}
               </div>
+            </div>
 
-              <div>
-                <h2 className="text-3xl font-bold text-white mb-10 flex items-center gap-3">
-                  <Terminal className="text-yellow-600" /> Skill Saya
-                </h2>
-                <div className="space-y-8">
-                  {skills.map((skill, index) => (
-                    <motion.div key={index} initial={{ opacity: 0, x: 20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ delay: index * 0.1 }}>
-                      <div className="flex justify-between mb-2">
-                        <span className="text-white font-bold tracking-wide">{skill.name}</span>
-                        <span className="text-yellow-600 font-mono">{skill.level}%</span>
-                      </div>
-                      <div className="h-1 w-full bg-zinc-900 border border-white/5">
-                        <motion.div 
-                          initial={{ width: 0 }}
-                          whileInView={{ width: `${skill.level}%` }}
-                          transition={{ duration: 1.5, ease: "circOut" }}
-                          className="h-full bg-yellow-600 shadow-[0_0_10px_rgba(202,138,4,0.5)]"
-                        />
-                      </div>
-                    </motion.div>
-                  ))}
-                </div>
+            <div>
+              <h2 className="text-3xl font-bold text-white mb-10 flex items-center gap-3">
+                <Terminal className="text-yellow-600" /> Skill Saya
+              </h2>
+              <div className="space-y-8">
+                {skills.map((skill, index) => (
+                  <motion.div key={index} initial={{ opacity: 0, x: 20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ delay: index * 0.1 }}>
+                    <div className="flex justify-between mb-2">
+                      <span className="text-white font-bold tracking-wide">{skill.name}</span>
+                      <span className="text-yellow-600 font-mono">{skill.level}%</span>
+                    </div>
+                    <div className="h-1 w-full bg-zinc-900 border border-white/5">
+                      <motion.div
+                        initial={{ width: 0 }}
+                        whileInView={{ width: `${skill.level}%` }}
+                        transition={{ duration: 1.5, ease: "circOut" }}
+                        className="h-full bg-yellow-600 shadow-[0_0_10px_rgba(202,138,4,0.5)]"
+                      />
+                    </div>
+                  </motion.div>
+                ))}
               </div>
-           </div>
+            </div>
+          </div>
         </div>
       </section>
 
       <section id="contact" className="py-32 relative z-10">
         <div className="max-w-6xl mx-auto px-6">
           <motion.div
-             initial={{ opacity: 0, y: 20 }}
-             whileInView={{ opacity: 1, y: 0 }}
-             viewport={{ once: true }}
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
           >
             <div className="text-center mb-16">
               <h2 className="text-5xl font-bold text-white mb-4">Hubungi <span className="text-yellow-600">Saya</span>.</h2>
@@ -421,24 +445,27 @@ export default function Home() {
             </div>
 
             <div className="grid md:grid-cols-2 gap-12 bg-zinc-900/30 border border-white/10 p-2 rounded-3xl backdrop-blur-sm cursor-auto">
-              
+
               <div className="relative w-full h-[400px] md:h-full rounded-2xl overflow-hidden border border-white/5 grayscale hover:grayscale-0 transition-all duration-500 group">
-                <iframe 
-                  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d127496.96868289844!2d103.7550858609997!3d-2.895776190705932!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e30894b5b3217a3%3A0x4039d80b220d130!2sSekayu%2C%20Musi%20Banyuasin%20Regency%2C%20South%20Sumatra!5e0!3m2!1sen!2sid!4v1708765432100!5m2!1sen!2sid" 
-                  width="100%" 
-                  height="100%" 
-                  style={{ border: 0 }} 
-                  allowFullScreen={true} 
-                  loading="lazy" 
+                {/* Perhatian: Anda menggunakan iframe src yang tidak valid, ini akan menyebabkan error pada maps.
+                Ganti dengan URL embed Google Maps yang benar jika Anda ingin peta berfungsi. 
+                Saya biarkan seperti aslinya, namun perlu diperbaiki jika ingin memuat peta. */}
+                <iframe
+                  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d127496.96868289844!2d103.7550858609997!3d-2.895776190705932!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e30894b5b3217a3%3A0x4039d80b220d130!2sSekayu%2C%20Musi%20Banyuasin%20Regency%2C%20South%20Sumatra!5e0!3m2!1sen!2sid!4v1708765432100!5m2!1sen!2sid"
+                  width="100%"
+                  height="100%"
+                  style={{ border: 0 }}
+                  allowFullScreen={true}
+                  loading="lazy"
                   referrerPolicy="no-referrer-when-downgrade"
                   className="w-full h-full"
                 ></iframe>
-                
+
                 <div className="absolute inset-0 bg-yellow-600/10 pointer-events-none group-hover:bg-transparent transition-colors"></div>
               </div>
 
               <div className="p-8 flex flex-col justify-center space-y-8">
-                
+
                 <div>
                   <h3 className="text-yellow-600 font-bold tracking-widest uppercase text-xs mb-4 flex items-center gap-2">
                     <MapPin size={16} /> Alamat Lengkap
@@ -454,9 +481,9 @@ export default function Home() {
 
                 <div className="w-full h-[1px] bg-white/10"></div>
 
-                <a 
-                  href="https://wa.me/6282178172201" 
-                  target="_blank" 
+                <a
+                  href="https://wa.me/6282178172201"
+                  target="_blank"
                   rel="noopener noreferrer"
                   className="group block p-6 bg-black border border-zinc-800 hover:border-green-500/50 rounded-xl transition-all hover:bg-green-900/10 cursor-none"
                 >
@@ -474,7 +501,7 @@ export default function Home() {
                   </div>
                 </a>
 
-                <a 
+                <a
                   href="mailto:robyakshay144@gmail.com"
                   className="group block p-6 bg-black border border-zinc-800 hover:border-yellow-500/50 rounded-xl transition-all hover:bg-yellow-900/10 cursor-none"
                 >
@@ -499,7 +526,7 @@ export default function Home() {
       </section>
 
       <footer className="py-8 bg-black text-center text-zinc-700 text-xs border-t border-zinc-900 relative z-10">
-        <p>© 2024 Macho Portfolio. All Rights Reserved.</p>
+        <p>© 2025 Roby Akshay Portfolio. All Rights Reserved.</p>
       </footer>
 
     </main>
